@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# uv / venv
+.venv/
+
+# Model + HF caches (large, never commit)
+.cache/
+*.safetensors
+*.ckpt
+*.pt
+
+# Experiment outputs (regenerable; keep out of git)
+outputs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

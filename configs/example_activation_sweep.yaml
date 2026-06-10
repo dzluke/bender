@@ -1,0 +1,40 @@
+# Example experiment: ACTIVATION bending. Hooks named UNet submodules and scales
+# their output during the forward pass, swept across a scale factor (columns) and
+# which submodule is hooked (rows).
+#
+# Run with:
+#   uv run python -m bender.runner configs/example_activation_sweep.yaml
+#
+# List valid module paths for `modules:` with:
+#   uv run python -c "from bender.api import get_loaded_adapter as g; \
+#     [print(n) for n,_ in g('sd15').describe_modules()]"
+
+experiment: activation_midblock_sweep
+model: sd15
+
+prompts:
+  - "a photograph of an astronaut riding a horse"
+
+seeds: [0]
+
+defaults:
+  num_inference_steps: 30
+  guidance_scale: 7.5
+  height: 512
+  width: 512
+
+include_baseline: true
+
+sweep:
+  transform: multiply
+  kind: activation         # transform UNet activations via forward hooks
+  params:
+    factor: [0.5, 1.5, 2.0]    # swept across grid columns
+  modules:                     # swept down grid rows; each is hooked in turn
+    - "down_blocks.2.resnets.0"
+    - "mid_block"
+  # steps: [all]               # optional: also restrict which steps the hook fires on
+
+grid:
+  rows: module
+  cols: factor

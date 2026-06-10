@@ -1,0 +1,37 @@
+# Example experiment: representation bending with `rotate`, swept across rotation
+# angle (columns) and the denoising step the bend is applied at (rows).
+#
+# Run with:
+#   uv run python -m bender.runner configs/example_rotate_sweep.yaml
+#
+# Produces one image per (angle x step), plus a no-bend baseline, a comparison
+# grid, JSON metadata sidecars, a resolved-config snapshot, and an index.html.
+
+experiment: rotate_step_sweep
+model: sd15            # ModelAdapter registered name
+# model_id: stable-diffusion-v1-5/stable-diffusion-v1-5   # optional override
+
+prompts:
+  - "a photograph of an astronaut riding a horse"
+
+seeds: [0]
+
+defaults:
+  num_inference_steps: 30
+  guidance_scale: 7.5
+  height: 512
+  width: 512
+  negative_prompt: null
+
+include_baseline: true   # also render an unbent reference for each prompt/seed
+
+sweep:
+  transform: rotate
+  kind: representation    # only 'representation' is implemented in Phase 1
+  params:
+    angle: [0, 45, 90]    # swept across grid columns
+  steps: [5, 10, 20]      # application step (0-based); swept down grid rows
+
+grid:
+  rows: step
+  cols: angle
